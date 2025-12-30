@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font-family: Arial, sans-serif; padding: 12px; }
+      .row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; }
+      label { font-size: 13px; }
+      input[type="number"] { width: 90px; padding: 6px; }
+      .actions { margin-top: 14px; display: flex; gap: 8px; }
+      button { padding: 8px 10px; cursor: pointer; }
+      .note { font-size: 12px; opacity: 0.85; margin-top: 10px; line-height: 1.35; }
+      .status { margin-top: 10px; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <h3 style="margin: 0 0 8px;">Style Resizer</h3>
+
+    <div class="row"><label>Title</label><input id="TITLE" type="number" min="6" max="96" value="28"></div>
+    <div class="row"><label>Subtitle</label><input id="SUBTITLE" type="number" min="6" max="96" value="16"></div>
+    <div class="row"><label>Heading 1</label><input id="HEADING1" type="number" min="6" max="96" value="20"></div>
+    <div class="row"><label>Heading 2</label><input id="HEADING2" type="number" min="6" max="96" value="16"></div>
+    <div class="row"><label>Heading 3</label><input id="HEADING3" type="number" min="6" max="96" value="14"></div>
+    <div class="row"><label>Heading 4</label><input id="HEADING4" type="number" min="6" max="96" value="13"></div>
+    <div class="row"><label>Heading 5</label><input id="HEADING5" type="number" min="6" max="96" value="12"></div>
+    <div class="row"><label>Heading 6</label><input id="HEADING6" type="number" min="6" max="96" value="12"></div>
+    <div class="row"><label>Normal text</label><input id="NORMAL" type="number" min="6" max="96" value="12"></div>
+
+    <div class="row" style="margin-top: 12px;">
+      <label>
+        <input id="includeHF" type="checkbox">
+        Include header & footer
+      </label>
+    </div>
+
+    <div class="actions">
+      <button onclick="apply()">Apply</button>
+      <button onclick="setDefaults()">Reset defaults</button>
+    </div>
+
+    <div class="note">
+      Tip: sizes are Google Docs font sizes (e.g., 12 is standard body). This updates text inside paragraphs, lists, and tables.
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <script>
+      function setDefaults() {
+        const defaults = {
+          TITLE: 28, SUBTITLE: 16,
+          HEADING1: 20, HEADING2: 16, HEADING3: 14, HEADING4: 13, HEADING5: 12, HEADING6: 12,
+          NORMAL: 12
+        };
+        Object.keys(defaults).forEach(k => document.getElementById(k).value = defaults[k]);
+        setStatus("Defaults restored.");
+      }
+
+      function apply() {
+        const keys = ["TITLE","SUBTITLE","HEADING1","HEADING2","HEADING3","HEADING4","HEADING5","HEADING6","NORMAL"];
+        const map = {};
+        keys.forEach(k => map[k] = Number(document.getElementById(k).value));
+
+        const includeHF = document.getElementById("includeHF").checked;
+
+        setStatus("Applying sizes…");
+        google.script.run
+          .withSuccessHandler(() => setStatus("Done! Styles resized across the document."))
+          .withFailureHandler(err => setStatus("Error: " + (err && err.message ? err.message : err)))
+          .applyStyleSizes(map, includeHF);
+      }
+
+      function setStatus(msg) {
+        document.getElementById("status").textContent = msg;
+      }
+    </script>
+  </body>
+</html>
